@@ -1408,10 +1408,10 @@ ${allAssetsCSV}`;
       const modelsToTry = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
       let lastError = '';
 
-      // 1) Se non è inserita una chiave personale, prova il Proxy Serverless Netlify (chiave nascosta lato server)
+// 1) Se non è inserita una chiave personale, prova il Proxy Serverless Cloudflare (chiave nascosta lato server)
       if (!apiKey) {
         try {
-          const proxyRes = await fetch('/.netlify/fun[https://quant-pulse-ai.mauricepriolo.workers.dev](https://quant-pulse-ai.mauricepriolo.workers.dev)ctions/gemini-proxy', {
+          const proxyRes = await fetch('https://quant-pulse-ai.mauricepriolo.workers.dev', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ sysPrompt, contents: chatHistory })
           });
