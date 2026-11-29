@@ -1411,7 +1411,7 @@ ${allAssetsCSV}`;
       // 1) Se non è inserita una chiave personale, prova il Proxy Serverless Netlify (chiave nascosta lato server)
       if (!apiKey) {
         try {
-          const proxyRes = await fetch('/.netlify/functions/gemini-proxy', {
+          const proxyRes = await fetch('/.netlify/fun[https://quant-pulse-ai.mauricepriolo.workers.dev](https://quant-pulse-ai.mauricepriolo.workers.dev)ctions/gemini-proxy', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ sysPrompt, contents: chatHistory })
           });
