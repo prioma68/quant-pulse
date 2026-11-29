@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QUANT PULSE AI // Newsletter Dinamica Mensile & Analisi Conversazionale — Andrea Priolo (MOSFI, LUISS)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0b0e14; --card: #131722; --card-hover: #1e222d; --border: #2a2e39;
+      --text: #d1d4dc; --muted: #787b86; --green: #089981; --red: #f23645;
+      --blue: #2962ff; --purple: #ab47bc; --amber: #ff9800; --cyan: #00bcd4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Trebuchet MS", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border); padding: 12px 16px;
+      border-radius: 8px; margin-bottom: 12px; gap: 12px;
+    }
+    .brand { font-size: 1.18rem; font-weight: 800; color: #fff; }
+    .brand span { color: var(--blue); }
+    .kpis { display: flex; gap: 8px; flex-wrap: wrap; }
+    .kpi { background: var(--bg); border: 1px solid var(--border); padding: 5px 10px; border-radius: 6px; }
+    .kpi-label { font-size: 0.64rem; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 0.9rem; font-weight: 800; }
+
+    .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    button, select, input {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 6px; font-size: 0.78rem; cursor: pointer;
+    }
+    button:hover { border-color: var(--blue); color: #fff; }
+    button.active { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 700; }
+    button.btn-jpeg { background: #1a3a2a; border-color: var(--green); color: #00ff88; font-weight: 700; }
+    button.btn-load { background: #261b3a; border-color: var(--purple); color: #e0b0ff; font-weight: 700; }
+
+    .main-layout { display: grid; grid-template-columns: 320px 1fr 340px; gap: 12px; align-items: start; }
+    @media (max-width: 1200px) { .main-layout { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .panel-title { display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: #fff; font-size: 0.88rem; }
+    .section-lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; font-weight: 700; margin-top: 2px; }
+
+    .search-box, .index-select { width: 100%; }
+    .search-box { cursor: text; }
+    .index-select { font-weight: 600; font-size: 0.75rem; }
+    .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+    .asset-list { max-height: 58vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+    .asset-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
+      cursor: pointer; transition: 0.15s;
+    }
+    .asset-item:hover { background: var(--card-hover); border-color: #3a4052; }
+    .asset-item.selected { border-color: var(--blue); background: rgba(41, 98, 255, 0.14); }
+    .row-top { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.82rem; color: #fff; }
+    .row-ind { font-size: 0.66rem; color: #8c96ab; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-sub { display: flex; justify-content: space-between; font-size: 0.71rem; color: var(--muted); margin-top: 3px; }
+
+    .pos { color: var(--green); } .neg { color: var(--red); } .purp { color: var(--purple); }
+    .amb { color: var(--amber); } .cyn { color: var(--cyan); }
+
+    .targets-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 700px) { .targets-grid { grid-template-columns: repeat(2, 1fr); } }
+    .t-box { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
+
+    .chart-box { position: relative; height: 400px; width: 100%; background: #0e121a; border-radius: 6px; padding: 6px; border: 1px solid var(--border); }
+    .vol-box { position: relative; height: 155px; width: 100%; background: #0e121a; border-radius: 6px; padding: 6px; border: 1px solid var(--border); }
+
+    .legend-bar { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.72rem; color: var(--muted); padding-top: 4px; }
+    .leg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+
+    .portfolio-bar {
+      display: flex; gap: 6px; align-items: center; background: rgba(8,153,129,0.08);
+      border: 1px solid rgba(8,153,129,0.35); border-radius: 6px; padding: 8px 10px; font-size: 0.76rem; flex-wrap: wrap;
+    }
+
+    .chat-panel { height: calc(100vh - 110px); min-height: 600px; }
+    .api-bar, .chat-input-row { display: flex; gap: 6px; }
+    .api-bar input, .chat-input-row input { flex: 1; cursor: text; }
+    .quick-prompts { display: flex; flex-wrap: wrap; gap: 5px; }
+    .qp-btn { font-size: 0.7rem; padding: 4px 7px; background: #191e2b; }
+    .chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 6px; background: var(--bg); border-radius: 6px; border: 1px solid var(--border); }
+    .msg { padding: 8px 10px; border-radius: 6px; font-size: 0.8rem; line-height: 1.45; }
+    .msg.user { background: rgba(41, 98, 255, 0.22); border: 1px solid rgba(41, 98, 255, 0.4); align-self: flex-end; max-width: 90%; }
+    .msg.ai { background: var(--card); border: 1px solid var(--border); align-self: flex-start; width: 100%; }
+    .ai-btn { background: var(--blue); color: #fff; font-weight: 700; border: none; padding: 6px 14px; }
+    .badge-ptf { background: rgba(8,153,129,0.2); color: #00ff88; padding: 1px 5px; border-radius: 4px; font-size: 0.65rem; margin-left: 4px; }
+    .badge-etf { background: rgba(41,98,255,0.22); color: #69a1ff; padding: 1px 5px; border-radius: 4px; font-size: 0.63rem; margin-left: 4px; }
+    .editorial-panel {
+      background: linear-gradient(135deg, #131926 0%, #161d2e 100%);
+      border: 1px solid #2b3550; border-left: 4px solid var(--blue);
+      border-radius: 8px; padding: 12px 16px; margin-bottom: 12px;
+    }
+    .editorial-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .ortho-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    @media (max-width: 900px) { .ortho-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 550px) { .ortho-grid { grid-template-columns: 1fr; } }
+    .ortho-card { background: rgba(11,14,20,0.75); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
+    .ortho-title { font-size: 0.67rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .ortho-val { font-size: 0.86rem; font-weight: 800; color: #fff; margin-top: 2px; }
+    .ortho-sub { font-size: 0.7rem; color: #9aa4b8; margin-top: 2px; }
+    .editorial-comment {
+      margin-top: 10px; padding: 9px 12px; background: rgba(11,14,20,0.65);
+      border: 1px solid var(--border); border-radius: 6px; font-size: 0.79rem; color: #d9dde8; line-height: 1.5;
+    }
+    .mag7-fut-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;
+    }
+    @media (max-width: 1050px) { .mag7-fut-grid { grid-template-columns: 1fr; } }
+    .pred3-box {
+      background: rgba(11,14,20,0.78); border: 1px solid var(--border);
+      border-radius: 6px; padding: 9px 11px;
+    }
+    .pred3-title {
+      font-size: 0.75rem; font-weight: 800; color: #fff; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .pred3-table { width: 100%; border-collapse: collapse; font-size: 0.71rem; }
+    .pred3-table th {
+      text-align: right; color: var(--muted); font-weight: 700; font-size: 0.64rem;
+      text-transform: uppercase; padding: 3px 4px; border-bottom: 1px solid var(--border);
+    }
+    .pred3-table th:first-child, .pred3-table td:first-child { text-align: left; }
+    .pred3-table td {
+      padding: 4px 4px; border-bottom: 1px solid rgba(42,46,57,0.45);
+      text-align: right; white-space: nowrap;
+    }
+    .pred3-row { cursor: pointer; transition: 0.12s; }
+    .pred3-row:hover { background: rgba(41,98,255,0.16); }
+    .timing-note {
+      margin-top: 8px; padding: 7px 11px; background: rgba(41,98,255,0.12);
+      border: 1px solid rgba(41,98,255,0.38); border-radius: 6px;
+      font-size: 0.76rem; color: #d9e6ff; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 6px;
+    }
+    .top20-strip {
+      margin-top: 10px; padding: 9px 12px; background: rgba(11,14,20,0.72);
+      border: 1px solid var(--border); border-radius: 6px;
+    }
+    .top20-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 7px;
+    }
+    @media (max-width: 1100px) { .top20-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 750px) { .top20-grid { grid-template-columns: repeat(2, 1fr); } }
+    .t20-chip {
+      background: #131722; border: 1px solid #2a2e39; border-radius: 5px;
+      padding: 5px 8px; cursor: pointer; display: flex; justify-content: space-between;
+      align-items: center; font-size: 0.72rem; transition: 0.15s;
+    }
+    .t20-chip:hover { border-color: var(--green); background: #1a2433; }
+    .btn-risk-low  { background: #143326; border-color: var(--green); color: #00ff88; font-weight: 700; font-size: 0.73rem; }
+    .btn-risk-med  { background: #3b2a10; border-color: var(--amber); color: #ffcc66; font-weight: 700; font-size: 0.73rem; }
+    .btn-risk-high { background: #3f161d; border-color: var(--red);   color: #ff6b7a; font-weight: 700; font-size: 0.73rem; }
+    .disclaimer-bar {
+      margin-top: 8px; font-size: 0.69rem; color: #9aa4b8; background: rgba(255,152,0,0.08);
+      border: 1px solid rgba(255,152,0,0.28); border-radius: 5px; padding: 5px 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <div class="brand">QUANT PULSE AI <span>// v4.1 • Newsletter Dinamica Mensile &amp; Analisi Conversazionale</span></div>
+      <div style="font-size:0.74rem; color:#9aa4b8; margin-top:2px;">
+        © 2026 <strong style="color:#fff;">Andrea Priolo</strong> — Master of Science in Finance (MOSFI) &amp; Laurea in Economia e Management, <em>LUISS Guido Carli</em>
+      </div>
+      <div style="font-size:0.7rem; color:var(--muted); margin-top:2px;" id="dbStatusLine">
+        Caricamento automatico database <code>dashboard_web_ready.json</code>...
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Asset</div><div class="kpi-val cyn" id="kpiTotal">--</div></div>
+      <div class="kpi"><div class="kpi-label">Regime Score</div><div class="kpi-val pos" id="kpiRegime">--</div></div>
+      <div class="kpi"><div class="kpi-label" id="kpiCycleLbl">Ciclo T (^NDX)</div><div class="kpi-val amb" id="kpiCycleAge">--</div></div>
+      <div class="kpi"><div class="kpi-label">Portafoglio</div><div class="kpi-val pos" id="kpiPtf">0 / 20</div></div>
+    </div>
+    <div class="controls">
+      <button onclick="document.getElementById('kbModal').style.display='block'" style="font-weight:700; border-color:var(--blue); color:#fff;">📘 Knowledge</button>
+    </div>
+  </header>
+
+  <!-- SEZIONE EDITORIALE: PREVISIONE MENSILE, TOP 20 AZIONI, CONFERME BOND/VIX & RISCHIO FED -->
+  <section class="editorial-panel" id="editorialPanel">
+    <div class="editorial-head">
+      <div>
+        <span style="font-weight:800; color:#fff; font-size:0.92rem;">📰 Previsione Mensile &amp; Modello Ortogonale (Bussola Nasdaq 100)</span>
+        <span style="font-size:0.72rem; color:var(--cyan); margin-left:8px;" id="editorialDateTag">Aggiornamento dinamico</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <button id="btnFedRisk" class="btn-risk-med" onclick="document.getElementById('riskModal').style.display='block'">⚠️ Rischio FED / Macro: Calcolo...</button>
+        <button onclick="askGeminiMonthlyReport()" style="background:#1c2b4a; border-color:var(--blue); color:#9cc2ff; font-weight:700; font-size:0.73rem;">✨ Commento Esteso AI</button>
+        <button onclick="toggleEditorial()" id="btnToggleEd" style="font-size:0.72rem;">Nascondi ▲</button>
+      </div>
+    </div>
+
+    <div id="editorialBody">
+      <!-- Sintesi Breve Previsione del Mese -->
+      <div class="editorial-comment" id="editorialComment">
+        Caricamento previsione mensile su Nasdaq 100, Russell 2000, S&amp;P 500 Equal Weight (RSP), Semiconduttori (SOX), US 10Y Bond e VIX...
+      </div>
+
+      <!-- 4 Pilastri Ortogonali + Conferma Macro (Decennale Bond & VIX) -->
+      <div class="ortho-grid" id="orthoGrid">
+        <div class="ortho-card"><div class="ortho-title">1. Bussola Nasdaq 100 (^NDX)</div><div class="ortho-val">--</div><div class="ortho-sub">In attesa dati...</div></div>
+        <div class="ortho-card"><div class="ortho-title">2. Ampiezza: Russell (^RUT) &amp; RSP</div><div class="ortho-val">--</div><div class="ortho-sub">Confronto vs ^NDX...</div></div>
+        <div class="ortho-card"><div class="ortho-title">3. Anticipatore: Semiconduttori (^SOX)</div><div class="ortho-val">--</div><div class="ortho-sub">Forza relativa chip...</div></div>
+        <div class="ortho-card"><div class="ortho-title">4. Conferma Macro: US 10Y Bond &amp; VIX</div><div class="ortho-val">--</div><div class="ortho-sub">Tassi &amp; Volatilità...</div></div>
+      </div>
+
+      <!-- DUE RIQUADRI: MAGNIFICHE 7 + FUTURES & INDICI (3 VALORI: NORMALE, PICCO MAX, PICCO MIN) -->
+      <div class="mag7-fut-grid">
+        <div class="pred3-box">
+          <div class="pred3-title">
+            <span>🌟 Come si muoveranno le Magnifiche 7</span>
+            <span style="font-size:0.65rem; color:var(--cyan);">Normale • Picco Max • Picco Min</span>
+          </div>
+          <table class="pred3-table">
+            <thead>
+              <tr>
+                <th>Titolo (Close)</th>
+                <th>Normale (1M)</th>
+                <th>Picco Max</th>
+                <th>Picco Min</th>
+              </tr>
+            </thead>
+            <tbody id="mag7Body"></tbody>
+          </table>
+        </div>
+
+        <div class="pred3-box">
+          <div class="pred3-title">
+            <span>🌍 Futures &amp; Indici (Nasdaq, S&amp;P 500, Russell, DAX, FTSE MIB)</span>
+            <span style="font-size:0.65rem; color:var(--cyan);">Normale • Picco Max • Picco Min</span>
+          </div>
+          <table class="pred3-table">
+            <thead>
+              <tr>
+                <th>Strumento (Close)</th>
+                <th>Normale (1M)</th>
+                <th>Picco Max</th>
+                <th>Picco Min</th>
+              </tr>
+            </thead>
+            <tbody id="futuresBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Nota operativa timing & gestione portafoglio fino a 20 titoli -->
+      <div class="timing-note">
+        <span>⏱️ <strong>A te la scelta del timing.</strong> Noi aggiungeremo al portafoglio i titoli fino a un massimo di <strong>20</strong>.</span>
+        <span style="font-size:0.7rem; color:#9cc2ff;">Clicca un titolo qui sotto per aprire grafico, cicli T e livelli POC/HVN/LVN</span>
+      </div>
+
+      <!-- Top 20 Azioni più Profittevoli del Mese -->
+      <div class="top20-strip">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <span style="font-size:0.76rem; font-weight:800; color:#fff;">🏆 Top 20 Azioni più Profittevoli Attese (Predict 1 Month % — clicca per aprire il grafico)</span>
+          <button onclick="toggleTop20()" id="btnToggleT20" style="font-size:0.68rem; padding:3px 7px;">Comprimi ▲</button>
+        </div>
+        <div class="top20-grid" id="top20Grid"></div>
+      </div>
+    </div>
+
+    <div class="disclaimer-bar">
+      ⚠️ <strong>Disclaimer — Newsletter Didattica:</strong> <em>QUANT PULSE AI</em> è una <strong>newsletter quantitativa a carattere esclusivamente didattico, informativo e di ricerca</strong>. Le proiezioni statistiche, i titoli elencati nella Top 20, i modelli ciclici/volumetrici e i commenti generati dall'AI <strong>non costituiscono consulenza finanziaria personalizzata</strong>, raccomandazione di investimento né sollecitazione al pubblico risparmio.
+    </div>
+  </section>
+
+  <div class="main-layout">
+    <!-- COLONNA 1: SCREENER AVANZATO (INDICE + SETTORE + INDUSTRIA + RENDIMENTO + ETF SETTORE) -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>Screener 520+ Asset & ETF</span>
+        <span style="font-size:0.7rem; color:var(--cyan);" id="filteredCount">--</span>
+      </div>
+      <input type="text" class="search-box" id="searchInput" placeholder="🔍 Cerca ticker, settore o industria (es. Retail, Semi, XLE)..." oninput="renderList()" />
+
+      <div class="section-lbl">1. Indice / Paniere / ETF Settore</div>
+      <select class="index-select" id="basketDropdown" onchange="onBasketChange()">
+        <option value="SECTOR_ETFS">📊 ETF di Settore USA (11 SPDR: XLE, XLF, XLK...)</option>
+        <option value="MACRO">🌐 Indici, Futures & Macro</option>
+        <option value="PORTFOLIO">⭐ Il Mio Portafoglio (Gestione & P&L)</option>
+        <option value="ALL_STOCKS">🏢 Tutte le Azioni (500+ Titoli)</option>
+        <option value="DOW_30">🇺🇸 Dow Jones 30</option>
+        <option value="NASDAQ_100">🇺🇸 Nasdaq 100</option>
+        <option value="SP_500">🇺🇸 S&P 500</option>
+        <option value="DAX_30">🇩🇪 DAX 30 (Germania)</option>
+        <option value="ITALIA_10B">🇮🇹 Italia Large Cap (&gt;10 Mld €)</option>
+      </select>
+
+      <div class="section-lbl">2. Filtro Settore (Macro) & Industria (Sotto-Settore)</div>
+      <div class="filter-grid">
+        <select class="index-select" id="sectorDropdown" onchange="onSectorChange()">
+          <option value="ALL">Tutti i Settori</option>
+        </select>
+        <select class="index-select" id="industryDropdown" onchange="renderList()">
+          <option value="ALL">Tutte le Industrie</option>
+        </select>
+      </div>
+
+      <div class="section-lbl">3. Screener POC & Drawdown (Intervalli)</div>
+      <select class="index-select" id="specialFilterDropdown" onchange="renderList()">
+        <option value="ALL">⚪ Nessun filtro Ciclico / POC / DD</option>
+        <option value="CYC_T_CLOSE">⏳ Chiusura Ciclo Settimanale T (Barre 6–11)</option>
+        <option value="CYC_4D_CLOSE">⏱️ Chiusura Ciclo 4 Giorni T-1 (Barre 3–5)</option>
+        <option value="CYC_2D_CLOSE">⚡ Chiusura Ciclo 2 Giorni T-2 (Barra 2)</option>
+        <option value="NEAR_POC_3">🎯 Vicino al POC 1Y / Trim. (entro ±3%)</option>
+        <option value="NEAR_POC_15">🎯 Molto Vicino al POC (entro ±1.5%)</option>
+        <option value="DD_10_20">📉 Drawdown 10% – 20% (dal Max 1Y)</option>
+        <option value="DD_20_30">📉 Drawdown 20% – 30% (dal Max 1Y)</option>
+        <option value="DD_30_PLUS">🚨 Drawdown > 30% (dal Max 1Y)</option>
+        <option value="DD_10_PLUS">📉 Tutti in Drawdown > 10%</option>
+      </select>
+
+      <div class="section-lbl">4. Ordina per Rendimento / Forza / POC / DD</div>
+      <select class="index-select" id="sortDropdown" onchange="renderList()">
+        <option value="YTD_DESC">🚀 Rendimento YTD % (Migliori → Peggiori)</option>
+        <option value="YTD_ASC">📉 Rendimento YTD % (Peggiori → Migliori)</option>
+        <option value="PISTA_DESC">🎯 Proiezione Pista 31 Dic % (Migliori)</option>
+        <option value="POC_DIST_ASC">🧲 Più Vicini al POC 1Y (%)</option>
+        <option value="DD_DESC">🚨 Drawdown Maggiore (dal Max 1Y)</option>
+        <option value="VOL_DESC">🔥 Espansione Volumi (5gg vs 45gg)</option>
+        <option value="NOV_DESC">📈 Distanza sopra Minimo Nov %</option>
+        <option value="ALPHA">🔤 Ordine Alfabetico (A → Z)</option>
+      </select>
+
+      <div class="asset-list" id="assetList"></div>
+    </div>
+
+    <!-- COLONNA 2: GRAFICO PREZZI (BARRE + CICLI T + INVILUPPI MAX/MIN) + VOLUMI & RANGE -->
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h2 id="chartTitle" style="font-size:1.06rem; color:#fff;">Carica dashboard_web_ready.json</h2>
+          <div id="chartSub" style="font-size:0.74rem; color:var(--muted);">--</div>
+        </div>
+        <div style="text-align:right;">
+          <div id="livePrice" style="font-size:1.25rem; font-weight:800; color:#fff;">--</div>
+          <div id="novLowInfo" style="font-size:0.74rem; color:var(--red); font-weight:600;">--</div>
+        </div>
+      </div>
+
+      <div class="portfolio-bar">
+        <span><strong>Portafoglio:</strong></span>
+        <input type="number" step="0.01" id="ptfEntryPrice" placeholder="Prezzo ingresso" style="width:110px; cursor:text;" />
+        <button onclick="togglePortfolioItem()" id="btnPtfToggle">+ Aggiungi al Portafoglio</button>
+        <span id="ptfItemPnl" style="font-weight:700; margin-right:6px;"></span>
+        <div class="controls" style="margin-left:auto;">
+          <button id="btn1Y" class="active" onclick="setHorizon('1Y')">1 Anno</button>
+          <button id="btn3M" onclick="setHorizon('3M')">3 Mesi</button>
+          <button id="btnPct" class="active" onclick="setMode('pct')">Predict 1 month %</button>
+          <button id="btnPts" onclick="setMode('pts')">Predict 1 month P</button>
+          <button class="btn-jpeg" onclick="exportChartJPEG()">📸 Esporta JPEG</button>
+        </div>
+      </div>
+
+      <div class="targets-grid" id="targetsGrid"></div>
+
+      <div class="chart-box"><canvas id="mainChart"></canvas></div>
+      <div class="vol-box"><canvas id="volChart"></canvas></div>
+
+      <div class="legend-bar">
+        <span><span class="leg-dot" style="background:#089981;"></span>Barre +</span>
+        <span><span class="leg-dot" style="background:#f23645;"></span>Barre -</span>
+        <span><span class="leg-dot" style="background:#00bcd4;"></span><strong>Pista Dic</strong></span>
+        <span><span class="leg-dot" style="background:#00ff88;"></span><strong>Inviluppo Max</strong></span>
+        <span><span class="leg-dot" style="background:#ff4b5c;"></span><strong>Inviluppo Min</strong></span>
+        <span><span class="leg-dot" style="background:#ff9800;"></span><strong>Cicli T + Count Bar</strong></span>
+        <span><span class="leg-dot" style="background:#ff1744;"></span><strong>POC Storico / 1Y / Trim.</strong></span>
+        <span><span class="leg-dot" style="background:rgba(0,188,212,0.5);"></span><strong>HVN (High Vol Node)</strong></span>
+        <span><span class="leg-dot" style="background:rgba(255,152,0,0.45);"></span><strong>LVN (Low Vol Node / Sbilanc.)</strong></span>
+        <span><span class="leg-dot" style="background:#ffb703;"></span>Range Max-Min & Volumi</span>
+      </div>
+    </div>
+
+    <!-- COLONNA 3: CHATBOT GEMINI SU TUTTO IL DATABASE + ETF SETTORE + KNOWLEDGE CICLICA -->
+    <div class="panel chat-panel">
+      <div class="panel-title">
+        <span>🤖 Gemini — 520+ Asset & Settori</span>
+        <span style="font-size:0.68rem; color:var(--green);">● Full DB + ETF</span>
+      </div>
+      <div class="api-bar">
+        <input type="password" id="geminiKeyInput" placeholder="API Key (opzionale se Proxy Netlify attivo)..." />
+        <button onclick="saveApiKey()">Salva</button>
+      </div>
+      <div class="quick-prompts">
+        <button class="qp-btn" onclick="sendQuick('Analizza la rotazione settoriale sugli 11 ETF (XLE, XLF, XLK, ecc.): quali settori guidano e quali sono in ritardo?')">📊 Rotazione ETF Settore</button>
+        <button class="qp-btn" onclick="sendQuick('Confronta il mio portafoglio con i migliori titoli per rendimento YTD, pista 31 Dic e industria')">⭐ Confronto Portafoglio</button>
+        <button class="qp-btn" onclick="sendQuick('Cerca nel JSON i titoli in chiusura di ciclo settimanale (6-11b), 4 giorni (3-5b) e 2 giorni (2b), includendo DAX e Italia >10B')">⏳ Screener Cicli 2g/4g/T</button>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg ai">
+          <strong>Quant Pulse v4 PRO</strong> pronto con <strong>11 ETF di Settore (XLE, XLF, XLK...)</strong>, <strong>Screener Indice + Settore + Industria</strong>, <strong>Cicli T</strong>, <strong>Inviluppi Max/Min</strong> e <strong>Volumi</strong>.<br><br>
+          Usa i filtri a sinistra (es. scegli <em>Consumer Discretionary › Broadline/Internet Retail</em> per Amazon) oppure interroga Gemini su rotazione settoriale e singoli titoli.
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Chiedi rotazione ETF, industrie o cicli T..." onkeydown="if(event.key==='Enter') handleSend()" />
+        <button class="ai-btn" onclick="handleSend()">Invia</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE RISCHIO ULTERIORE: FED FOMC, US 10Y BOND & VIX -->
+  <div id="riskModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:999; padding:24px; overflow-y:auto;">
+    <div style="max-width:720px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="color:#fff;">⚠️ Radar Rischio Ulteriore — Evento FED (FOMC), Decennale USA &amp; VIX</h3>
+        <button onclick="document.getElementById('riskModal').style.display='none'">Chiudi ✕</button>
+      </div>
+      <div id="riskModalContent" style="font-size:0.82rem; color:var(--text); line-height:1.55;"></div>
+    </div>
+  </div>
+
+  <!-- MODALE KNOWLEDGE BASE -->
+  <div id="kbModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:999; padding:24px; overflow-y:auto;">
+    <div style="max-width:850px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="color:#fff;">📘 Base di Conoscenza Ciclica & Quantitativa</h3>
+        <button onclick="document.getElementById('kbModal').style.display='none'">Chiudi ✕</button>
+      </div>
+      <pre id="kbTextContent" style="white-space:pre-wrap; font-size:0.78rem; color:var(--text); background:var(--bg); padding:14px; border-radius:6px; border:1px solid var(--border); max-height:72vh; overflow-y:auto;"></pre>
+    </div>
+  </div>
+
+  <script>
+    const KNOWLEDGE_BASE = `# BASE DI CONOSCENZA CICLICA E QUANTITATIVA — QUANT PULSE TERMINAL
+Versione: 2.0 (Integrazione Analisi Ciclica Evoluta + Protocollo Didattico + Modello Multi-Asset)
+
+## 1. DEFINIZIONE FONDAMENTALE DI CICLO (LATO INDICE)
+- Un ciclo lato indice inizia su un minimo (L0, definito dal **Low** della barra e mai dalla chiusura), sviluppa un massimo (H) e chiude su un minimo successivo (L1), che diventa la barra 0 (nuovo L0) del ciclo successivo.
+- Il ciclo base di riferimento è il **Ciclo T (Settimanale / Tracy)** sul grafico giornaliero (Daily):
+  - **Durata Minima:** 6 barre (giorni)
+  - **Durata Media:** 8 barre (giorni)
+  - **Durata Massima:** 11 barre (giorni)
+  - Valido su: NASDAQ 100 (\`NQ=F\`, \`^NDX\`), S&P 500, DAX, MIB e titoli guida (\`TSLA\`, \`NVDA\`, \`AAPL\`, \`MSFT\`, \`AMZN\`, \`AVGO\`, \`META\`, \`GOOGL\`).
+
+## 2. GERARCHIA DEI CICLI SUPERIORI (TIMEFRAME DAILY)
+Moltiplicando per 2 le durate del ciclo T (6-8-11 barre) si ottengono i cicli superiori:
+- **4 Giorni (T-1):** 3 (min) – 4 (med) – 5 (max) barre daily
+- **Settimanale (T):** 6 (min) – 8 (med) – 11 (max) barre daily
+- **Bisettimanale (T+1):** 12 (min) – 16 (med) – 21 (max) barre daily
+- **Mensile (T+2):** 24 (min) – 32 (med) – 43 (max) barre daily (scomponibile in 3, 4 o fino a 5 cicli T settimanali)
+- **Trimestrale (T+3):** 48 (min) – 64 (med) – 84 (max) barre daily
+- **Semestrale (T+4):** 96 (min) – 128 (med) – 168 (max) barre daily
+- **Annuale (T+5):** 192 (min) – 256 (med) – 336 (max) barre daily
+
+## 3. CLASSIFICAZIONE DEI CICLI E STRUTTURA A "M" (P0 → P1 → P2 → P3 → P4)
+Ogni ciclo può sviluppare una struttura a M (minimo P0 → primo massimo P1 → minimo centrale P2 → massimo principale P3 → minimo finale P4) e viene classificato tramite il ritracciamento \`R = (H - L1) / (H - L0)\`:
+1. **Ciclo Rialzista:** \`L1 > L0\` (oltre la tolleranza di neutralità) e ritracciamento \`R <= 78,6%\` (conserva almeno il 21,4% dell'espansione; massimo sviluppato nella seconda metà del ciclo).
+2. **Ciclo Neutro:** \`L1 ≈ L0\` entro la tolleranza (\`max(10 punti/0.5%, 5% di H-L0)\`), oppure \`L1 > L0\` con ritracciamento \`R > 78,6%\` (salita quasi riassorbita senza violare L0).
+3. **Ciclo Ribassista:** \`L1 < L0\` oltre la tolleranza (la violazione del minimo iniziale prevale su qualsiasi percentuale; massimo sviluppato nella prima parte del ciclo).
+
+## 4. REGOLE DI INIZIO, FINE, RACCORDI E VINCOLI
+- **Inizio ciclo T:** richiede la violazione dello swing di massimo di pertinenza, un sotto-ciclo di 2 gradi inferiori (T-2) rialzista o laterale e conferma volumetrica.
+- **Fine ciclo T:** richiede un sotto-ciclo di 3 gradi inferiori (T-3) ribassista dentro la finestra temporale 6–11 barre.
+- **Raccordo (Lingua di Bayer):** tratto di durata inferiore al minimo ciclico (es. < 6 barre per un T) che costituisce una finta direzionale (zona morta) prima della partenza del ciclo vero; il nuovo ciclo parte dal minimo che chiude il raccordo.
+- **Vincolo Ribassista:** se un ciclo viola al ribasso il proprio L0 **prima** di aver raggiunto la durata minima (es. prima della 6ª barra sul ciclo T), il ciclo è vincolato al ribasso per tutta la sua durata residua fino alla finestra di chiusura.
+
+## 5. REGOLE DI DISEGNO DEI GRAFICI CICLICI (OBBLIGATORIE PER IL CHATBOT)
+1. **Rappresentazione Prezzi:** I prezzi storici devono essere sempre rappresentati tramite **barre OHLC o candele giapponesi** (mai linee semplici), per mostrare esplicitamente i \`Low\` (ancoraggi L0/L1) e gli \`High\` (swing di massimo H).
+2. **Archi / Onde Cicliche (Sinusoidi):** Sotto/sopra le barre devono essere tracciati gli **archi ciclici** che collegano ogni minimo \`L0\` al successivo \`L1\` (durata 6–11 barre), colorati per tipologia:
+   - Verde/Arancione brillante: Ciclo Rialzista (\`L1 > L0\`, \`R <= 78.6%\`)
+   - Giallo/Ambra: Ciclo Neutro (\`R > 78.6%\`)
+   - Rosso: Ciclo Ribassista (\`L1 < L0\`)
+3. **Finestra Temporale Attiva:** Sul ciclo T attualmente in corso, evidenziare sempre la barra corrente dall'ultimo \`L0\` e proiettare a destra la finestra attesa di chiusura: **Min (barra 6)**, **Media (barra 8)** e **Max (barra 11)**.
+4. **Pavimento Strutturale:** Mantenere sempre visibile la soglia orizzontale del **Minimo di Novembre** come spartiacque del regime rialzista/neutro fino a fine dicembre.
+
+## 6. PROTOCOLLO DI RISPOSTA DEL CHATBOT GEMINI
+- Non inventare mai dati o prezzi non presenti nel JSON dell'asset selezionato.
+- Distinguere sempre ciò che è osservabile alla barra corrente (tempo t) dalle proiezioni future (no look-ahead bias).
+- Quando l'utente chiede un grafico ciclico o l'analisi visiva di un asset, includere sempre il blocco \` \`\`\`chart_json \` con i parametri strutturati per renderizzare il grafico a barre/candele + archi ciclici.
+
+
+## 7. ARCHITETTURA DELLA NEWSLETTER PREDITTIVA MENSILE (QUANT PULSE v4.0)
+- **Natura della Piattaforma:** Newsletter quantitativa mensile ospitata su indirizzo web fisso (zero PC acceso), interrogabile tramite chatbot dedicato con base di conoscenza ciclica e statistica.
+- **Motore di Calcolo (Core Model):**
+  1. **Indicatore di Everett & Analisi del Drawdown:** Valuta la tenuta strutturale dei minimi relativi (es. Minimo di Novembre) e la profondità dei ritracciamenti.
+  2. **Correlazione Multi-Asset Core:** Analizza il **Future Nasdaq 100 (\`NQ=F\`)** in correlazione con **Russell 2000 (\`RTY=F\` / \`^RUT\`)**, **Semiconduttori (\`^SOX\`)**, **Decennale USA (\`^TNX\`)**, **Volatilità (\`^VIX\` / \`^VXN\`)** e le **7 Azioni Major** (\`AAPL\`, \`MSFT\`, \`NVDA\`, \`AMZN\`, \`AVGO\`, \`META\`, \`GOOGL\`).
+  3. **Scenario Probabilistico:** Assegna **probabilità Long pari a 2/3 (66,7%)** per il mese successivo, affinando la pista giornaliera tramite gli **anni storici analoghi** (\`2016, 2020, 2025\`).
+- **Asset di Contesto vs Panieri Selezionabili:**
+  - I futures **S&P 500 (\`ES=F\`)** e **Dow Jones (\`YM=F\`)** sono presenti solo per contesto intermarket e **non** influenzano il calcolo core.
+  - Il selettore indici consente di caricare i **20 titoli** specifici di **Nasdaq 100**, **S&P 500** oppure **Dow Jones**.
+`;
+    document.getElementById('kbTextContent').innerText = KNOWLEDGE_BASE;
+
+    let DB = null;
+    let selectedAsset = 'NASDAQ100_IDX';
+    let mode = 'pct';
+    let horizonMode = '1Y';
+    let mainChart = null;
+    let volChart = null;
+    let portfolio = JSON.parse(localStorage.getItem('qp_portfolio_v4') || '{}');
+
+    const MACRO_SET = new Set([
+      "NASDAQ100_FUT","NASDAQ100_IDX","SOX_SEMICONDUCTORS","SP500_EQ_WEIGHT","SP500_IDX","SP500_FUT",
+      "DOWJONES_IDX","DOWJONES_FUT","RUSSELL2000_INDEX","RUSSELL2000_FUT",
+      "VIX","VXN_NASDAQ_VOL","US10Y_YIELD","GOLD_FUT","OIL_WTI","EURUSD","BITCOIN",
+      "DAX_IDX","FTSEMIB_IDX"
+    ]);
+    const SECTOR_ETF_SET = new Set(["XLK","XLF","XLE","XLV","XLY","XLP","XLI","XLU","XLB","XLRE","XLC"]);
+
+    const fmt = v => (v === null || v === undefined || isNaN(v)) ? '--' : Number(v).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function computeCyclesJS(ohlc) {
+      const n = ohlc.length;
+      if (n < 12) return { cycles: [], active: { bars_elapsed: 0, l0_date: '--', l0_val: 0 } };
+      const pivots = [0];
+      let i = 0;
+      while (i < n - 6) {
+        const wStart = i + 6, wEnd = Math.min(n, i + 12);
+        if (wStart >= wEnd) break;
+        let minIdx = wStart;
+        for (let k = wStart + 1; k < wEnd; k++) {
+          if (ohlc[k].l < ohlc[minIdx].l) minIdx = k;
+        }
+        pivots.push(minIdx);
+        i = minIdx;
+      }
+      const cycles = [];
+      for (let k = 0; k < pivots.length - 1; k++) {
+        const i0 = pivots[k], i1 = pivots[k + 1];
+        const l0 = ohlc[i0].l, l1 = ohlc[i1].l;
+        let hMax = ohlc[i0].h;
+        for (let j = i0; j <= i1; j++) if (ohlc[j].h > hMax) hMax = ohlc[j].h;
+        const type = l1 > l0 * 1.002 ? 'Rialzista' : (l1 < l0 * 0.998 ? 'Ribassista' : 'Neutro');
+        cycles.push({ num: k + 1, i0, i1, bars: i1 - i0, l0, l1, h: hMax, type });
+      }
+      const lp = pivots[pivots.length - 1];
+      return { cycles, active: { bars_elapsed: (n - 1) - lp, l0_date: ohlc[lp].t, l0_val: ohlc[lp].l } };
+    }
+
+    function normalizeAsset(key, raw) {
+      let ohlc = raw.ohlc || [];
+      if (!ohlc.length && raw.daily_cycles) {
+        ohlc = raw.daily_cycles.map(c => ({ t: c.Date, o: c.Open, h: c.High, l: c.Low, c: c.Close, v: c.Volume, r: c.Range_Pt }));
+      }
+      let decPct = raw.dec_forecast_pct || [];
+      let decPts = raw.dec_forecast_pts || [];
+      let envMaxPct = raw.env_max_pct || raw.track_pct_max || [];
+      let envMinPct = raw.env_min_pct || raw.track_pct_min || [];
+      let envMaxPts = raw.env_max_pts || raw.track_punti_max || [];
+      let envMinPts = raw.env_min_pts || raw.track_punti_min || [];
+
+      if (!decPct.length && raw.track_pct_score65) {
+        const wLabels = ["2026-11-27","2026-12-04","2026-12-11","2026-12-18","2026-12-24","2026-12-31"];
+        decPct = raw.track_pct_score65.slice(1).map((c, i) => ({ t: wLabels[i+1], o: raw.track_pct_score65[i], h: envMaxPct[i+1] || c, l: envMinPct[i+1] || c, c }));
+        decPts = raw.track_punti_score65.slice(1).map((c, i) => ({ t: wLabels[i+1], o: raw.track_punti_score65[i], h: envMaxPts[i+1] || c, l: envMinPts[i+1] || c, c }));
+        envMaxPct = envMaxPct.slice(1); envMinPct = envMinPct.slice(1);
+        envMaxPts = envMaxPts.slice(1); envMinPts = envMinPts.slice(1);
+      }
+
+      let cycles_t = raw.cycles_t || [];
+      let active_t = raw.active_t;
+      if (!cycles_t.length && ohlc.length >= 12) {
+        const res = computeCyclesJS(ohlc);
+        cycles_t = res.cycles; active_t = res.active;
+      }
+
+      let volRatio = raw.vol_ratio_5d;
+      if (volRatio === undefined) {
+        const vols = ohlc.slice(-45).map(b => b.v || 0).filter(v => v > 0);
+        volRatio = vols.length >= 5 ? Number(((vols.slice(-5).reduce((a,b)=>a+b,0)/5) / (vols.reduce((a,b)=>a+b,0)/vols.length)).toFixed(2)) : 1.0;
+      }
+
+      const anchor = raw.anchor_close || (ohlc.length ? ohlc[ohlc.length - 1].c : 0);
+      const t31Pct = raw.target_31dic_pct || (decPct.length ? decPct[decPct.length - 1].c : anchor);
+      const upside31 = anchor ? Number((((t31Pct - anchor) / anchor) * 100).toFixed(2)) : 0;
+
+      // Calcolo POC stile TradingView lato JS (fallback per 1Y e 3M se non presenti nel JSON)
+      function calcPocJS(bars, numBins) {
+        if (!bars || bars.length < 5) return null;
+        let pMin = Infinity, pMax = -Infinity, totVol = 0;
+        bars.forEach(b => { if (b.l < pMin) pMin = b.l; if (b.h > pMax) pMax = b.h; totVol += (b.v || 0); });
+        if (pMax <= pMin) return pMin;
+        const step = (pMax - pMin) / numBins;
+        const bins = new Array(numBins).fill(0);
+        bars.forEach(b => {
+          const w = totVol > 0 ? (b.v || 0) : 1;
+          if (w <= 0) return;
+          const i0 = Math.max(0, Math.min(numBins - 1, Math.floor((b.l - pMin) / step)));
+          const i1 = Math.max(0, Math.min(numBins - 1, Math.floor((b.h - pMin) / step)));
+          const share = w / (i1 - i0 + 1);
+          for (let k = i0; k <= i1; k++) bins[k] += share;
+        });
+        let bestIdx = 0;
+        for (let k = 1; k < numBins; k++) if (bins[k] > bins[bestIdx]) bestIdx = k;
+        return Number((pMin + (bestIdx + 0.5) * step).toFixed(2));
+      }
+
+      const poc_all = raw.poc_all !== undefined ? raw.poc_all : calcPocJS(ohlc, 48);
+      const poc_1y  = raw.poc_1y  !== undefined ? raw.poc_1y  : calcPocJS(ohlc.slice(-252), 36);
+      const poc_3m  = raw.poc_3m  !== undefined ? raw.poc_3m  : calcPocJS(ohlc.slice(-63), 24);
+
+      // Calcolo Drawdown 1Y (%) e Distanza dal POC (%)
+      let dd_1y = raw.drawdown_1y_pct;
+      if (dd_1y === undefined && ohlc.length > 0) {
+        const maxH = Math.max(...ohlc.map(b => b.h || b.c || 0));
+        dd_1y = maxH > 0 ? Number((((anchor - maxH) / maxH) * 100).toFixed(2)) : 0;
+      }
+      const dist_poc_1y = (poc_1y && anchor) ? Number((Math.abs(anchor - poc_1y) / poc_1y * 100).toFixed(2)) : 999;
+      const dist_poc_3m = (poc_3m && anchor) ? Number((Math.abs(anchor - poc_3m) / poc_3m * 100).toFixed(2)) : 999;
+
+      // HVN e LVN (fasce di alto/basso volume per verificare sbilanciamenti)
+      const hvn_zones = raw.hvn_1y || [];
+      const lvn_zones = raw.lvn_1y || [];
+
+      return {
+        ...raw,
+        label: raw.label || key,
+        sector: raw.sector || (SECTOR_ETF_SET.has(key) ? 'ETF di Settore' : (MACRO_SET.has(key) ? 'Macro / Indici' : 'Altro')),
+        industry: raw.industry || (SECTOR_ETF_SET.has(key) ? (raw.label || 'Sector SPDR ETF') : (MACRO_SET.has(key) ? 'Indice / Future' : 'N/D')),
+        ohlc, dec_forecast_pct: decPct, dec_forecast_pts: decPts,
+        env_max_pct: envMaxPct, env_min_pct: envMinPct,
+        env_max_pts: envMaxPts, env_min_pts: envMinPts,
+        vol_ratio_5d: volRatio, upside_31dic_pct: upside31,
+        poc_all, poc_1y, poc_3m,
+        drawdown_1y_pct: dd_1y || 0,
+        dist_poc_1y_pct: dist_poc_1y,
+        dist_poc_3m_pct: dist_poc_3m,
+        hvn_1y: hvn_zones,
+        lvn_1y: lvn_zones,
+        cycles_t, active_t: active_t || { bars_elapsed: 0, l0_date: '--', l0_val: 0 }
+      };
+    }
+
+    function populateSectorDropdown() {
+      if (!DB) return;
+      const sel = document.getElementById('sectorDropdown');
+      const sectors = new Set();
+      Object.values(DB.assets).forEach(a => {
+        if (a.sector && a.sector !== 'Macro / Indici' && a.sector !== 'ETF di Settore' && a.sector !== 'Altro') {
+          sectors.add(a.sector);
+        }
+      });
+      sel.innerHTML = '<option value="ALL">Tutti i Settori</option>';
+      [...sectors].sort().forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s; opt.textContent = s;
+        sel.appendChild(opt);
+      });
+      populateIndustryDropdown();
+    }
+
+    function populateIndustryDropdown() {
+      if (!DB) return;
+      const sec = document.getElementById('sectorDropdown').value;
+      const sel = document.getElementById('industryDropdown');
+      const inds = new Set();
+      Object.values(DB.assets).forEach(a => {
+        if (a.sector === 'Macro / Indici' || a.sector === 'ETF di Settore') return;
+        if (sec === 'ALL' || a.sector === sec) {
+          if (a.industry && a.industry !== 'N/D') inds.add(a.industry);
+        }
+      });
+      sel.innerHTML = '<option value="ALL">Tutte le Industrie</option>';
+      [...inds].sort().forEach(ind => {
+        const opt = document.createElement('option');
+        opt.value = ind; opt.textContent = ind;
+        sel.appendChild(opt);
+      });
+    }
+
+    function onBasketChange() {
+      const b = document.getElementById('basketDropdown').value;
+      if (b === 'SECTOR_ETFS' || b === 'MACRO') {
+        document.getElementById('sectorDropdown').value = 'ALL';
+        populateIndustryDropdown();
+      }
+      renderList();
+    }
+
+    function onSectorChange() {
+      const b = document.getElementById('basketDropdown').value;
+      if (b === 'SECTOR_ETFS' || b === 'MACRO') {
+        document.getElementById('basketDropdown').value = 'ALL_STOCKS';
+      }
+      populateIndustryDropdown();
+      renderList();
+    }
+
+    function initDatabase(rawJson) {
+      const normalizedAssets = {};
+      Object.keys(rawJson.assets || {}).forEach(k => { normalizedAssets[k] = normalizeAsset(k, rawJson.assets[k]); });
+      DB = { ...rawJson, assets: normalizedAssets };
+      const keys = Object.keys(DB.assets);
+      document.getElementById('kpiTotal').innerText = keys.length;
+      document.getElementById('dbStatusLine').innerText = `Database attivo: ${keys.length} asset caricati (Anchor ${DB.anchor_date || '--'})`;
+      updatePtfKpi();
+      populateSectorDropdown();
+      if (!DB.assets[selectedAsset]) selectedAsset = DB.assets['XLK'] ? 'XLK' : (DB.assets['NASDAQ100_IDX'] ? 'NASDAQ100_IDX' : keys[0]);
+      renderMonthlyOutlook();
+      renderList();
+      selectAsset(selectedAsset);
+    }
+
+    // Calendario ufficiale riunioni FED FOMC (decisione tassi) 2026-2027
+    const FOMC_CALENDAR = [
+      { ym: '2026-12', dates: '8–9 Dicembre 2026', decision: 'Mercoledì 9 Dicembre 2026 (20:00 CET)', sep: true },
+      { ym: '2027-01', dates: '26–27 Gennaio 2027', decision: 'Mercoledì 27 Gennaio 2027 (20:00 CET)', sep: false },
+      { ym: '2027-03', dates: '16–17 Marzo 2027', decision: 'Mercoledì 17 Marzo 2027 (19:00 CET)', sep: true },
+      { ym: '2027-04', dates: '27–28 Aprile 2027', decision: 'Mercoledì 28 Aprile 2027 (20:00 CET)', sep: false },
+      { ym: '2027-06', dates: '8–9 Giugno 2027', decision: 'Mercoledì 9 Giugno 2027 (20:00 CET)', sep: true },
+      { ym: '2027-07', dates: '27–28 Luglio 2027', decision: 'Mercoledì 28 Luglio 2027 (20:00 CET)', sep: false },
+      { ym: '2027-09', dates: '14–15 Settembre 2027', decision: 'Mercoledì 15 Settembre 2027 (20:00 CET)', sep: true },
+      { ym: '2027-10', dates: '26–27 Ottobre 2027', decision: 'Mercoledì 27 Ottobre 2027 (19:00 CET)', sep: false },
+      { ym: '2027-12', dates: '7–8 Dicembre 2027', decision: 'Mercoledì 8 Dicembre 2027 (20:00 CET)', sep: true }
+    ];
+
+    function toggleEditorial() {
+      const body = document.getElementById('editorialBody');
+      const btn = document.getElementById('btnToggleEd');
+      const hidden = body.style.display === 'none';
+      body.style.display = hidden ? 'block' : 'none';
+      btn.innerText = hidden ? 'Nascondi ▲' : 'Espandi ▼';
+    }
+
+    function toggleTop20() {
+      const g = document.getElementById('top20Grid');
+      const b = document.getElementById('btnToggleT20');
+      const hidden = g.style.display === 'none';
+      g.style.display = hidden ? 'grid' : 'none';
+      b.innerText = hidden ? 'Comprimi ▲' : 'Mostra Top 20 ▼';
+    }
+
+    function askGeminiMonthlyReport() {
+      sendQuick("Redigi il Commento Mensile completo della Newsletter partendo dal Nasdaq 100 (^NDX), valutando i segnali ortogonali (Russell 2000 ^RUT, S&P 500 Equal Weight RSP, Semiconduttori ^SOX), le conferme macro (US 10Y Bond ^TNX, VIX ^VIX), l'impatto della riunione FED FOMC del mese e i migliori titoli della Top 20 profittevole.");
+    }
+
+    function renderMonthlyOutlook() {
+      if (!DB || !DB.assets) return;
+      const ndx = DB.assets['NASDAQ100_IDX'] || DB.assets['NASDAQ100_FUT'];
+      const rut = DB.assets['RUSSELL2000_INDEX'] || DB.assets['RUSSELL2000_FUT'];
+      const rsp = DB.assets['SP500_EQ_WEIGHT'];
+      const sox = DB.assets['SOX_SEMICONDUCTORS'];
+      const vix = DB.assets['VIX'];
+      const tnx = DB.assets['US10Y_YIELD'];
+      if (!ndx) return;
+
+      // Identifica mese target della previsione
+      const forecastMonthLabel = DB.forecast_month_label || 'Dicembre 2026';
+      const targetYM = DB.forecast_ym || '2026-12';
+      const fomcEvent = FOMC_CALENDAR.find(e => e.ym === targetYM);
+
+      document.getElementById('editorialDateTag').innerText = `Mese Target: ${forecastMonthLabel} • Anchor: ${DB.anchor_date || ndx.anchor_date} • Prob. Long: ${DB.long_probability || '--'}`;
+      const regEl = document.getElementById('kpiRegime');
+      if (regEl && DB.regime_score !== undefined) {
+        regEl.innerText = `${DB.regime_score}/100`;
+        regEl.className = 'kpi-val ' + (DB.regime_score >= 65 ? 'pos' : (DB.regime_score >= 45 ? 'amb' : 'neg'));
+      }
+
+      const ret10 = a => {
+        if (!a || !a.ohlc || a.ohlc.length < 11) return null;
+        const c0 = a.ohlc[a.ohlc.length - 11].c, c1 = a.ohlc[a.ohlc.length - 1].c;
+        return c0 ? Number((((c1 - c0) / c0) * 100).toFixed(2)) : null;
+      };
+
+      const ndx10 = ret10(ndx), rut10 = ret10(rut), rsp10 = ret10(rsp), sox10 = ret10(sox);
+      const rutSpread = (rut10 !== null && ndx10 !== null) ? Number((rut10 - ndx10).toFixed(2)) : null;
+      const rspSpread = (rsp10 !== null && ndx10 !== null) ? Number((rsp10 - ndx10).toFixed(2)) : null;
+      const soxSpread = (sox10 !== null && ndx10 !== null) ? Number((sox10 - ndx10).toFixed(2)) : null;
+
+      // Valutazione US 10Y Bond (^TNX) e VIX (^VIX)
+      const vixVal = vix ? Number(vix.anchor_close) : null;
+      const tnxVal = tnx ? Number(tnx.anchor_close) : null;
+      const vixState = vixVal === null ? 'N/D' : (vixVal < 16 ? 'Calma' : (vixVal <= 21 ? 'Normale' : (vixVal <= 26 ? 'Attenzione' : 'Stress')));
+      const tnxState = tnxVal === null ? 'N/D' : (tnxVal < 4.0 ? 'Favorevole' : (tnxVal <= 4.55 ? 'Neutro' : 'Pressione Tassi'));
+
+      // Calcolo Rischio Ulteriore (VIX + US 10Y Bond + Evento FED FOMC)
+      let riskPts = 0;
+      if (fomcEvent) riskPts += fomcEvent.sep ? 2 : 1;
+      if (vixVal !== null && vixVal > 20) riskPts += 1;
+      if (vixVal !== null && vixVal > 25) riskPts += 1;
+      if (tnxVal !== null && tnxVal > 4.50) riskPts += 1;
+
+      const btnRisk = document.getElementById('btnFedRisk');
+      let riskLabel = 'BASSO', riskClass = 'btn-risk-low';
+      if (riskPts >= 3) { riskLabel = 'ELEVATO (FED + Macro)'; riskClass = 'btn-risk-high'; }
+      else if (riskPts >= 1) { riskLabel = 'MODERATO (Evento FED)'; riskClass = 'btn-risk-med'; }
+      btnRisk.className = riskClass;
+      btnRisk.innerText = `⚠️ Rischio Ulteriore: ${riskLabel}`;
+
+      // Popola Modale Rischio FED / Bond / VIX
+      document.getElementById('riskModalContent').innerHTML = `
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px;">
+          <div class="ortho-card">
+            <div class="ortho-title">Evento FED (FOMC)</div>
+            <div class="ortho-val ${fomcEvent ? 'amb' : 'pos'}">${fomcEvent ? 'SÌ — ' + fomcEvent.dates : 'Nessuna riunione'}</div>
+            <div class="ortho-sub">${fomcEvent ? (fomcEvent.sep ? 'Include Dot Plot & Proiezioni SEP' : 'Solo decisione tassi') : 'Mese privo di rischio FOMC'}</div>
+          </div>
+          <div class="ortho-card">
+            <div class="ortho-title">US 10Y Treasury Bond (^TNX)</div>
+            <div class="ortho-val ${tnxVal > 4.5 ? 'neg' : 'pos'}">${tnxVal !== null ? fmt(tnxVal) + '%' : '--'}</div>
+            <div class="ortho-sub">Regime: <strong>${tnxState}</strong> (soglia critica &gt;4,50%)</div>
+          </div>
+          <div class="ortho-card">
+            <div class="ortho-title">Volatilità VIX (^VIX)</div>
+            <div class="ortho-val ${vixVal > 21 ? 'neg' : 'pos'}">${vixVal !== null ? fmt(vixVal) : '--'}</div>
+            <div class="ortho-sub">Regime: <strong>${vixState}</strong> (soglia attenzione &gt;20)</div>
+          </div>
+        </div>
+        <p style="margin-bottom:10px;">
+          <strong>Valutazione Rischio Ulteriore (${riskLabel}):</strong>
+          ${fomcEvent
+            ? `Nel mese di <strong>${forecastMonthLabel}</strong> è prevista la decisione sui tassi della Federal Reserve (<strong>${fomcEvent.decision}</strong>${fomcEvent.sep ? ', con pubblicazione del nuovo Dot Plot' : ''}). Nelle 48 ore a cavallo del comunicato FOMC la volatilità tende ad amplificarsi e i movimenti su Nasdaq 100 e titoli Growth sono fortemente sensibili alle reazioni del rendimento del Decennale USA (<code>^TNX</code>).`
+            : `Nel mese di <strong>${forecastMonthLabel}</strong> non è programmata alcuna decisione sui tassi FOMC: il rischio macro rimane legato principalmente alla dinamica di <code>^TNX</code> e <code>^VIX</code>.`}
+        </p>
+        <p style="color:#9aa4b8; font-size:0.75rem;">
+          Nota didattica: usare il Decennale USA e il VIX come filtri di conferma prima di interpretare le proiezioni statistiche (se <code>^TNX</code> accelera sopra 4,50% e <code>^VIX</code> supera 20–22, ridurre l'affidabilità degli scenari rialzisti puri).
+        </p>
+      `;
+
+      // Popola le 4 schede Ortogonali + Macro
+      const breadthOk = (rutSpread === null || rutSpread >= 0) && (rspSpread === null || rspSpread >= -0.5);
+      document.getElementById('orthoGrid').innerHTML = `
+        <div class="ortho-card">
+          <div class="ortho-title">1. Bussola Nasdaq 100 (^NDX)</div>
+          <div class="ortho-val">${fmt(ndx.anchor_close)} <span class="${ndx.upside_31dic_pct >= 0 ? 'pos' : 'neg'}">(${ndx.upside_31dic_pct >= 0 ? '+' : ''}${ndx.upside_31dic_pct}% 1M)</span></div>
+          <div class="ortho-sub">Pavimento: ${fmt(ndx.nov_low)} (+${ndx.dist_above_nov_low_pct}%) • T: b.${(ndx.active_t||{}).bars_elapsed || 0}</div>
+        </div>
+        <div class="ortho-card">
+          <div class="ortho-title">2. Rischio &amp; Ampiezza (^RUT / RSP)</div>
+          <div class="ortho-val ${breadthOk ? 'pos' : 'amb'}">${breadthOk ? 'Ampiezza Solida (Risk-On)' : 'Rally Selettivo / Cautela'}</div>
+          <div class="ortho-sub">RUT vs NDX: ${rutSpread !== null ? (rutSpread>=0?'+':'')+rutSpread+'%' : '--'} • RSP 10gg: ${rsp10 !== null ? (rsp10>=0?'+':'')+rsp10+'%' : '--'}</div>
+        </div>
+        <div class="ortho-card">
+          <div class="ortho-title">3. Anticipatore Semiconduttori (^SOX)</div>
+          <div class="ortho-val ${soxSpread >= 0 ? 'pos' : 'amb'}">${soxSpread === null ? 'N/D' : (soxSpread >= 0 ? 'SOX Guida al Rialzo' : 'SOX in Frenata')}</div>
+          <div class="ortho-sub">SOX 10gg: ${sox10 !== null ? (sox10>=0?'+':'')+sox10+'%' : '--'} (vs NDX: ${soxSpread !== null ? (soxSpread>=0?'+':'')+soxSpread+'%' : '--'})</div>
+        </div>
+        <div class="ortho-card">
+          <div class="ortho-title">4. Conferma Macro: US 10Y Bond &amp; VIX</div>
+          <div class="ortho-val ${(tnxVal>4.5 || vixVal>21) ? 'amb' : 'pos'}">10Y: ${tnxVal!==null?fmt(tnxVal)+'%':'--'} • VIX: ${vixVal!==null?fmt(vixVal):'--'}</div>
+          <div class="ortho-sub">Bond: ${tnxState} • VIX: ${vixState}${fomcEvent ? ' • FED ' + fomcEvent.dates : ''}</div>
+        </div>
+      `;
+
+      // Helper 3 valori previsionali: Normale (1M), Picco Max (inviluppo), Picco Min (inviluppo)
+      const get3Vals = (a) => {
+        if (!a) return null;
+        const c = a.anchor_close || 0;
+        const norm = a.target_31dic_pct || c;
+        const envMaxArr = (a.env_max_pct && a.env_max_pct.length) ? a.env_max_pct : [norm];
+        const envMinArr = (a.env_min_pct && a.env_min_pct.length) ? a.env_min_pct : [norm];
+        const pMax = Math.max(...envMaxArr);
+        const pMin = Math.min(...envMinArr);
+        const pct = v => c ? Number((((v - c) / c) * 100).toFixed(1)) : 0;
+        return { c, norm, normPct: pct(norm), pMax, maxPct: pct(pMax), pMin, minPct: pct(pMin) };
+      };
+
+      const ndx3 = get3Vals(ndx);
+
+      // Sintesi Breve Previsione in Testa (con i 3 valori: Normale, Picco Max, Picco Min)
+      const dirWord = ndx.upside_31dic_pct >= 0 ? '<span class="pos">rialzista</span>' : '<span class="neg">prudente / ribassista</span>';
+      document.getElementById('editorialComment').innerHTML =
+        `<strong>Previsione ${forecastMonthLabel}:</strong> Il modello quantitativo sugli anni analoghi [${(ndx.top3_high_score_years||[]).join(', ')}] proietta uno scenario <strong>${dirWord}</strong> per il <strong>Nasdaq 100 (^NDX)</strong>: ` +
+        `<strong>Normale ${fmt(ndx3.norm)} (${ndx3.normPct >= 0 ? '+' : ''}${ndx3.normPct}%)</strong> • ` +
+        `<span class="pos"><strong>Picco Max ${fmt(ndx3.pMax)} (${ndx3.maxPct >= 0 ? '+' : ''}${ndx3.maxPct}%)</strong></span> • ` +
+        `<span class="neg"><strong>Picco Min ${fmt(ndx3.pMin)} (${ndx3.minPct >= 0 ? '+' : ''}${ndx3.minPct}%)</strong></span>, valido finché regge il pavimento a <strong>${fmt(ndx.nov_low)}</strong>.<br>` +
+        `<strong>Conferme Ortogonali &amp; Macro:</strong> Ampiezza <strong>${breadthOk ? 'confermata' : 'selettiva'}</strong> (Russell 2000 &amp; Equal Weight RSP), Decennale USA a <strong>${tnxVal!==null?fmt(tnxVal)+'%':'--'}</strong> (${tnxState}) e VIX a <strong>${vixVal!==null?fmt(vixVal):'--'}</strong> (${vixState}).` +
+        `${fomcEvent ? ` <strong class="amb">Attenzione Evento FED:</strong> riunione FOMC il <strong>${fomcEvent.dates}</strong>${fomcEvent.sep ? ' (con Dot Plot)' : ''} — clicca sul pulsante <em>Rischio Ulteriore</em> per il dettaglio.` : ''}`;
+
+      // Funzione rendering riga tabella 3 valori
+      const render3Row = (key, displayLabel) => {
+        const a = DB.assets[key];
+        if (!a) return '';
+        const v = get3Vals(a);
+        return `<tr class="pred3-row" onclick="selectAsset('${key}')">
+          <td><strong style="color:#fff;">${displayLabel}</strong> <span style="color:var(--muted); font-size:0.65rem;">(${fmt(v.c)})</span></td>
+          <td class="${v.normPct >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${fmt(v.norm)} <small>(${v.normPct>=0?'+':''}${v.normPct}%)</small></td>
+          <td class="pos">${fmt(v.pMax)} <small>(${v.maxPct>=0?'+':''}${v.maxPct}%)</small></td>
+          <td class="neg">${fmt(v.pMin)} <small>(${v.minPct>=0?'+':''}${v.minPct}%)</small></td>
+        </tr>`;
+      };
+
+      // Riquadro 1: Magnifiche 7
+      const mag7List = [
+        ['AMZN', 'Amazon (AMZN)'],
+        ['AAPL', 'Apple (AAPL)'],
+        ['GOOGL', 'Google (GOOGL)'],
+        ['MSFT', 'Microsoft (MSFT)'],
+        ['TSLA', 'Tesla (TSLA)'],
+        ['META', 'Meta (META)'],
+        ['NVDA', 'Nvidia (NVDA)']
+      ];
+      document.getElementById('mag7Body').innerHTML = mag7List.map(([k, lbl]) => render3Row(k, lbl)).join('') || '<tr><td colspan="4" style="color:var(--muted);">Dati Magnifiche 7 non disponibili</td></tr>';
+
+      // Riquadro 2: Futures & Indici Principali (Nasdaq, S&P 500, Russell, DAX, FTSE MIB)
+      const futList = [
+        [DB.assets['NASDAQ100_FUT'] ? 'NASDAQ100_FUT' : 'NASDAQ100_IDX', 'Nasdaq 100 Fut'],
+        [DB.assets['SP500_FUT'] ? 'SP500_FUT' : 'SP500_IDX', 'S&P 500 Fut'],
+        [DB.assets['RUSSELL2000_FUT'] ? 'RUSSELL2000_FUT' : 'RUSSELL2000_INDEX', 'Russell 2000 Fut'],
+        ['DAX_IDX', 'DAX 40 (Germania)'],
+        ['FTSEMIB_IDX', 'FTSE MIB (Italia)']
+      ];
+      document.getElementById('futuresBody').innerHTML = futList.map(([k, lbl]) => render3Row(k, lbl)).join('') || '<tr><td colspan="4" style="color:var(--muted);">Dati Futures/Indici non disponibili</td></tr>';
+
+      // Popola Top 20 Azioni più Profittevoli (mostrando Normale + Picco Max/Min nel chip)
+      const stockKeys = Object.keys(DB.assets).filter(k => !MACRO_SET.has(k) && !SECTOR_ETF_SET.has(k));
+      const top20 = [...stockKeys]
+        .filter(k => DB.assets[k].upside_31dic_pct !== undefined && !isNaN(DB.assets[k].upside_31dic_pct))
+        .sort((a, b) => DB.assets[b].upside_31dic_pct - DB.assets[a].upside_31dic_pct)
+        .slice(0, 20);
+
+      document.getElementById('top20Grid').innerHTML = top20.map((k, idx) => {
+        const a = DB.assets[k];
+        const v = get3Vals(a);
+        return `<div class="t20-chip" style="flex-direction:column; align-items:stretch; gap:2px;" onclick="selectAsset('${k}')" title="${a.sector} › ${a.industry} | YTD: ${a.ytd_pct}% | DD: ${a.drawdown_1y_pct}%">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span><strong style="color:#fff;">${idx+1}. ${k}</strong> <span style="color:var(--muted); font-size:0.64rem;">${fmt(v.c)}</span></span>
+            <span class="${v.normPct >= 0 ? 'pos' : 'neg'}" style="font-weight:800;">${v.normPct >= 0 ? '+' : ''}${v.normPct}%</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.62rem; color:var(--muted);">
+            <span class="pos">Max: ${v.maxPct>=0?'+':''}${v.maxPct}%</span>
+            <span class="neg">Min: ${v.minPct>=0?'+':''}${v.minPct}%</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function loadLocalJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => { try { initDatabase(JSON.parse(e.target.result)); } catch (err) { alert('Errore JSON: ' + err.message); } };
+      reader.readAsText(file);
+    }
+
+    fetch('./dashboard_web_ready.json').then(r => r.ok ? r.json() : Promise.reject()).then(initDatabase).catch(() => {});
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById('btnPct').classList.toggle('active', m === 'pct');
+      document.getElementById('btnPts').classList.toggle('active', m === 'pts');
+      if (DB) { renderList(); selectAsset(selectedAsset); }
+    }
+    function setHorizon(h) {
+      horizonMode = h;
+      document.getElementById('btn1Y').classList.toggle('active', h === '1Y');
+      document.getElementById('btn3M').classList.toggle('active', h === '3M');
+      if (DB) selectAsset(selectedAsset);
+    }
+    function updatePtfKpi() { document.getElementById('kpiPtf').innerText = `${Object.keys(portfolio).length} / 20`; }
+
+    function togglePortfolioItem() {
+      if (!DB || !DB.assets[selectedAsset]) return;
+      const a = DB.assets[selectedAsset];
+      if (portfolio[selectedAsset]) {
+        delete portfolio[selectedAsset];
+      } else {
+        if (Object.keys(portfolio).length >= 20) { alert('Massimo 20 titoli nel portafoglio.'); return; }
+        const entryVal = parseFloat(document.getElementById('ptfEntryPrice').value) || a.anchor_close;
+        portfolio[selectedAsset] = { entry: entryVal, date: a.anchor_date };
+      }
+      localStorage.setItem('qp_portfolio_v4', JSON.stringify(portfolio));
+      updatePtfKpi(); renderList(); updatePortfolioBar();
+    }
+
+    function updatePortfolioBar() {
+      if (!DB || !DB.assets[selectedAsset]) return;
+      const a = DB.assets[selectedAsset];
+      const item = portfolio[selectedAsset];
+      const btn = document.getElementById('btnPtfToggle');
+      const pnlEl = document.getElementById('ptfItemPnl');
+      const inp = document.getElementById('ptfEntryPrice');
+      if (item) {
+        inp.value = item.entry; btn.innerText = '✕ Rimuovi dal Portafoglio';
+        const pnl = (((a.anchor_close - item.entry) / item.entry) * 100).toFixed(2);
+        pnlEl.innerHTML = `P&L: <span class="${pnl >= 0 ? 'pos' : 'neg'}">${pnl >= 0 ? '+' : ''}${pnl}%</span>`;
+      } else {
+        inp.value = a.anchor_close; btn.innerText = '+ Aggiungi al Portafoglio'; pnlEl.innerHTML = '';
+      }
+    }
+
+    function getFilteredKeys() {
+      if (!DB) return [];
+      const q = document.getElementById('searchInput').value.trim().toUpperCase();
+      const basket = document.getElementById('basketDropdown').value;
+      const sec = document.getElementById('sectorDropdown').value;
+      const ind = document.getElementById('industryDropdown').value;
+      const sortMode = document.getElementById('sortDropdown').value;
+
+      const allKeys = Object.keys(DB.assets);
+      let keys = [];
+
+      if (q) {
+        keys = allKeys.filter(k => {
+          const a = DB.assets[k];
+          return k.toUpperCase().includes(q)
+            || (a.label || '').toUpperCase().includes(q)
+            || (a.sector || '').toUpperCase().includes(q)
+            || (a.industry || '').toUpperCase().includes(q);
+        });
+      } else {
+        const mem = DB.membership || {};
+        if (basket === 'SECTOR_ETFS') keys = allKeys.filter(k => SECTOR_ETF_SET.has(k) || DB.assets[k].role === 'SECTOR_ETF');
+        else if (basket === 'MACRO') keys = allKeys.filter(k => MACRO_SET.has(k));
+        else if (basket === 'PORTFOLIO') keys = Object.keys(portfolio).filter(k => DB.assets[k]);
+        else if (basket === 'ALL_STOCKS') keys = allKeys.filter(k => !MACRO_SET.has(k) && !SECTOR_ETF_SET.has(k));
+        else if (mem[basket]) keys = mem[basket].filter(k => DB.assets[k]);
+        else keys = allKeys;
+
+        if (sec !== 'ALL') keys = keys.filter(k => DB.assets[k].sector === sec);
+        if (ind !== 'ALL') keys = keys.filter(k => DB.assets[k].industry === ind);
+      }
+
+      const spFilter = document.getElementById('specialFilterDropdown').value;
+      if (spFilter === 'CYC_T_CLOSE') {
+        keys = keys.filter(k => { const b = (DB.assets[k].active_t||{}).bars_elapsed || 0; return b >= 6 && b <= 11; });
+      } else if (spFilter === 'CYC_4D_CLOSE') {
+        keys = keys.filter(k => { const b = (DB.assets[k].active_t||{}).bars_elapsed || 0; return b >= 3 && b <= 5; });
+      } else if (spFilter === 'CYC_2D_CLOSE') {
+        keys = keys.filter(k => { const b = (DB.assets[k].active_t||{}).bars_elapsed || 0; return b === 2; });
+      } else if (spFilter === 'NEAR_POC_3') {
+        keys = keys.filter(k => Math.min(DB.assets[k].dist_poc_1y_pct, DB.assets[k].dist_poc_3m_pct) <= 3.0);
+      } else if (spFilter === 'NEAR_POC_15') {
+        keys = keys.filter(k => Math.min(DB.assets[k].dist_poc_1y_pct, DB.assets[k].dist_poc_3m_pct) <= 1.5);
+      } else if (spFilter === 'DD_10_20') {
+        keys = keys.filter(k => DB.assets[k].drawdown_1y_pct <= -10 && DB.assets[k].drawdown_1y_pct > -20);
+      } else if (spFilter === 'DD_20_30') {
+        keys = keys.filter(k => DB.assets[k].drawdown_1y_pct <= -20 && DB.assets[k].drawdown_1y_pct > -30);
+      } else if (spFilter === 'DD_30_PLUS') {
+        keys = keys.filter(k => DB.assets[k].drawdown_1y_pct <= -30);
+      } else if (spFilter === 'DD_10_PLUS') {
+        keys = keys.filter(k => DB.assets[k].drawdown_1y_pct <= -10);
+      }
+
+      if (sortMode === 'YTD_DESC') keys.sort((a,b) => (DB.assets[b].ytd_pct||0) - (DB.assets[a].ytd_pct||0));
+      else if (sortMode === 'YTD_ASC') keys.sort((a,b) => (DB.assets[a].ytd_pct||0) - (DB.assets[b].ytd_pct||0));
+      else if (sortMode === 'PISTA_DESC') keys.sort((a,b) => (DB.assets[b].upside_31dic_pct||0) - (DB.assets[a].upside_31dic_pct||0));
+      else if (sortMode === 'POC_DIST_ASC') keys.sort((a,b) => (DB.assets[a].dist_poc_1y_pct||999) - (DB.assets[b].dist_poc_1y_pct||999));
+      else if (sortMode === 'DD_DESC') keys.sort((a,b) => (DB.assets[a].drawdown_1y_pct||0) - (DB.assets[b].drawdown_1y_pct||0));
+      else if (sortMode === 'VOL_DESC') keys.sort((a,b) => (DB.assets[b].vol_ratio_5d||0) - (DB.assets[a].vol_ratio_5d||0));
+      else if (sortMode === 'NOV_DESC') keys.sort((a,b) => (DB.assets[b].dist_above_nov_low_pct||0) - (DB.assets[a].dist_above_nov_low_pct||0));
+      else if (sortMode === 'ALPHA') keys.sort();
+
+      return keys;
+    }
+
+    function renderList() {
+      const container = document.getElementById('assetList');
+      container.innerHTML = '';
+      const keys = getFilteredKeys();
+      document.getElementById('filteredCount').innerText = `${keys.length} titoli`;
+      if (!keys.length) {
+        container.innerHTML = '<div style="font-size:0.76rem; color:var(--muted); padding:10px;">Nessun titolo corrisponde ai filtri.</div>';
+        return;
+      }
+      keys.slice(0, 120).forEach(k => {
+        const a = DB.assets[k];
+        const div = document.createElement('div');
+        div.className = 'asset-item' + (k === selectedAsset ? ' selected' : '');
+        div.onclick = () => selectAsset(k);
+        const inPtf = portfolio[k] ? '<span class="badge-ptf">PTF</span>' : '';
+        const isEtf = SECTOR_ETF_SET.has(k) ? '<span class="badge-etf">ETF</span>' : '';
+        div.innerHTML = `
+          <div class="row-top"><span>${k}${isEtf}${inPtf}</span><span>${fmt(a.anchor_close)}</span></div>
+          <div class="row-ind">${a.sector} › ${a.industry}</div>
+          <div class="row-sub">
+            <span class="${a.ytd_pct >= 0 ? 'pos' : 'neg'}">YTD: ${a.ytd_pct >= 0 ? '+' : ''}${a.ytd_pct}%</span>
+            <span class="${a.drawdown_1y_pct <= -10 ? 'neg' : ''}">DD: ${a.drawdown_1y_pct}%</span>
+            <span>ΔPOC: ${a.dist_poc_1y_pct < 100 ? a.dist_poc_1y_pct + '%' : '--'}</span>
+          </div>`;
+        container.appendChild(div);
+      });
+    }
+
+    const fullCyclesBarsPlugin = {
+      id: 'fullCyclesBarsPlugin',
+      afterDatasetsDraw(chart) {
+        if (!DB || !DB.assets[selectedAsset]) return;
+        const a = DB.assets[selectedAsset];
+        const { ctx, scales: { x, y }, chartArea } = chart;
+        const sliceStart = chart._sliceStart || 0;
+        const hist = a.ohlc.slice(sliceStart);
+        const dec = (mode === 'pct' ? a.dec_forecast_pct : a.dec_forecast_pts) || [];
+        const total = hist.length + dec.length;
+        const barW = Math.max(2, (x.width / Math.max(total, 1)) * 0.6);
+
+        ctx.save();
+        const xDiv = x.getPixelForValue(hist.length - 0.5);
+        ctx.fillStyle = 'rgba(0, 188, 212, 0.06)';
+        ctx.fillRect(xDiv, chartArea.top, chartArea.right - xDiv, chartArea.bottom - chartArea.top);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(xDiv, chartArea.top); ctx.lineTo(xDiv, chartArea.bottom); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif';
+        ctx.fillText('Proiezione Dicembre →', xDiv + 6, chartArea.top + 14);
+
+        hist.forEach((b, idx) => {
+          const xp = x.getPixelForValue(idx);
+          ctx.strokeStyle = b.c >= b.o ? '#089981' : '#f23645';
+          ctx.lineWidth = total > 150 ? 1.1 : 1.7;
+          ctx.beginPath();
+          ctx.moveTo(xp, y.getPixelForValue(b.h)); ctx.lineTo(xp, y.getPixelForValue(b.l));
+          ctx.moveTo(xp - barW*0.5, y.getPixelForValue(b.o)); ctx.lineTo(xp, y.getPixelForValue(b.o));
+          ctx.moveTo(xp, y.getPixelForValue(b.c)); ctx.lineTo(xp + barW*0.5, y.getPixelForValue(b.c));
+          ctx.stroke();
+        });
+
+        dec.forEach((b, j) => {
+          const xp = x.getPixelForValue(hist.length + j);
+          ctx.strokeStyle = b.c >= b.o ? '#00bcd4' : '#ab47bc';
+          ctx.lineWidth = total > 150 ? 1.5 : 2.1;
+          ctx.beginPath();
+          ctx.moveTo(xp, y.getPixelForValue(b.h)); ctx.lineTo(xp, y.getPixelForValue(b.l));
+          ctx.moveTo(xp - barW*0.5, y.getPixelForValue(b.o)); ctx.lineTo(xp, y.getPixelForValue(b.o));
+          ctx.moveTo(xp, y.getPixelForValue(b.c)); ctx.lineTo(xp + barW*0.5, y.getPixelForValue(b.c));
+          ctx.stroke();
+        });
+
+        // 4. Archi Ciclici Settimanali T (6-11 barre) con Count Bar SEMPRE visibile
+        let lastLabelX = -999;
+        (a.cycles_t || []).forEach(cyc => {
+          if (cyc.i1 < sliceStart) return;
+          const i0V = Math.max(0, cyc.i0 - sliceStart);
+          const i1V = cyc.i1 - sliceStart;
+          const x0 = x.getPixelForValue(i0V), x1 = x.getPixelForValue(i1V);
+          const y0 = y.getPixelForValue(cyc.l0), y1 = y.getPixelForValue(cyc.l1);
+          const yPeak = y.getPixelForValue(cyc.h);
+          const arcColor = cyc.type === 'Rialzista' ? '#ff9800' : (cyc.type === 'Neutro' ? '#ab47bc' : '#f23645');
+          ctx.strokeStyle = arcColor; ctx.lineWidth = total > 150 ? 1.3 : 1.9;
+          const cpX = (x0 + x1) / 2, cpY = Math.max(chartArea.top + 14, yPeak - 10);
+          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cpX, cpY, x1, y1); ctx.stroke();
+
+          // Pallini sui minimi L0/L1
+          ctx.fillStyle = arcColor;
+          ctx.beginPath(); ctx.arc(x0, y0, 2.2, 0, Math.PI * 2); ctx.fill();
+
+          // Etichetta Count Bar SEMPRE visibile (con anti-sovrapposizione in vista 1Y)
+          const minGap = total > 150 ? 22 : 12;
+          if (cpX - lastLabelX >= minGap) {
+            ctx.fillStyle = arcColor;
+            ctx.font = total > 150 ? 'bold 8px sans-serif' : 'bold 9.5px sans-serif';
+            ctx.textAlign = 'center';
+            const lbl = total > 150 ? `${cyc.bars}b` : `T#${cyc.num}(${cyc.bars}b)`;
+            ctx.fillText(lbl, cpX, cpY - 3);
+            lastLabelX = cpX;
+          }
+        });
+
+        // Etichetta Ciclo T Attivo sull'ultima barra storica
+        if (a.active_t && hist.length > 0) {
+          const xLast = x.getPixelForValue(hist.length - 1);
+          const yLast = y.getPixelForValue(hist[hist.length - 1].l);
+          ctx.fillStyle = '#ff9800';
+          ctx.font = 'bold 9.5px sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`T Attivo: ${a.active_t.bars_elapsed}b`, xLast - 4, Math.min(chartArea.bottom - 6, yLast + 14));
+        }
+
+        // 4b. Bande HVN (High Volume Nodes) e LVN (Low Volume Nodes / Sbilanciamento)
+        (a.hvn_1y || []).forEach(z => {
+          const yTop = y.getPixelForValue(z.hi);
+          const yBot = y.getPixelForValue(z.lo);
+          if (yBot >= chartArea.top && yTop <= chartArea.bottom) {
+            const topC = Math.max(chartArea.top, yTop);
+            const botC = Math.min(chartArea.bottom, yBot);
+            ctx.fillStyle = 'rgba(0, 188, 212, 0.13)';
+            ctx.fillRect(chartArea.left, topC, chartArea.right - chartArea.left, Math.max(2, botC - topC));
+            ctx.fillStyle = 'rgba(0, 188, 212, 0.85)';
+            ctx.font = 'bold 8.5px sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(`HVN ${fmt(z.mid)}`, chartArea.right - 6, topC + 9);
+          }
+        });
+        (a.lvn_1y || []).forEach(z => {
+          const yTop = y.getPixelForValue(z.hi);
+          const yBot = y.getPixelForValue(z.lo);
+          if (yBot >= chartArea.top && yTop <= chartArea.bottom) {
+            const topC = Math.max(chartArea.top, yTop);
+            const botC = Math.min(chartArea.bottom, yBot);
+            ctx.fillStyle = 'rgba(255, 152, 0, 0.13)';
+            ctx.fillRect(chartArea.left, topC, chartArea.right - chartArea.left, Math.max(2, botC - topC));
+            ctx.fillStyle = 'rgba(255, 183, 3, 0.9)';
+            ctx.font = 'bold 8.5px sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(`LVN ${fmt(z.mid)}`, chartArea.right - 6, topC + 9);
+          }
+        });
+
+        // 5. Tre Linee Rosse Orizzontali POC (Storico, 1 Anno, Ultimo Trimestre) — Formula TradingView
+        const pocLines = [
+          { val: a.poc_all, label: 'POC Storico', color: '#ff1744', dash: [],       lw: 1.8, align: 'left'  },
+          { val: a.poc_1y,  label: 'POC 1 Anno',  color: '#ff5252', dash: [6, 4],   lw: 1.5, align: 'right' },
+          { val: a.poc_3m,  label: 'POC Trim.',   color: '#ff8a80', dash: [2, 3],   lw: 1.4, align: 'left'  }
+        ];
+        pocLines.forEach(p => {
+          if (!p.val) return;
+          const yp = y.getPixelForValue(p.val);
+          if (yp >= chartArea.top && yp <= chartArea.bottom) {
+            ctx.strokeStyle = p.color;
+            ctx.setLineDash(p.dash);
+            ctx.lineWidth = p.lw;
+            ctx.beginPath(); ctx.moveTo(chartArea.left, yp); ctx.lineTo(chartArea.right, yp); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = p.color;
+            ctx.font = 'bold 9.5px sans-serif';
+            ctx.textAlign = p.align;
+            const tx = p.align === 'left' ? chartArea.left + 6 : chartArea.right - 6;
+            ctx.fillText(`${p.label}: ${fmt(p.val)}`, tx, yp - 4);
+          }
+        });
+        ctx.restore();
+      }
+    };
+
+    function selectAsset(key) {
+      selectedAsset = key;
+      renderList(); updatePortfolioBar();
+      const a = DB.assets[key];
+      if (!a) return;
+
+      const act = a.active_t || { bars_elapsed: 0, l0_date: '--', l0_val: 0 };
+      document.getElementById('kpiCycleLbl').innerText = `Ciclo T (${key})`;
+      document.getElementById('kpiCycleAge').innerText = `Barra ${act.bars_elapsed} (6–11b)`;
+      const analogStr = (a.top6_analog_years || []).join(', ') || '--';
+      document.getElementById('chartTitle').innerText = `${a.label} — [${a.sector} › ${a.industry}]`;
+      document.getElementById('chartSub').innerText = `Analoghi: [${analogStr}] • Partenza T: ${act.l0_date} (${fmt(act.l0_val)}) • YTD: ${a.ytd_pct >= 0 ? '+' : ''}${a.ytd_pct}%`;
+      document.getElementById('livePrice').innerText = fmt(a.anchor_close);
+      document.getElementById('novLowInfo').innerText = `Min Nov (${a.nov_low_date || '--'}): ${fmt(a.nov_low)} (+${a.dist_above_nov_low_pct || 0}%)`;
+
+      const t18 = mode === 'pct' ? a.target_18dic_pct : a.target_18dic_punti;
+      const t31 = mode === 'pct' ? a.target_31dic_pct : a.target_31dic_punti;
+      const lastBar = a.ohlc[a.ohlc.length - 1] || { r: 0, h: 0, l: 0 };
+
+      document.getElementById('targetsGrid').innerHTML = `
+        <div class="t-box"><div class="kpi-label">Range Ultima Seduta</div><div class="kpi-val amb">${fmt(lastBar.r || (lastBar.h - lastBar.l))} pt</div></div>
+        <div class="t-box"><div class="kpi-label">Volumi Relativi (5gg)</div><div class="kpi-val cyn">${a.vol_ratio_5d}x</div></div>
+        <div class="t-box"><div class="kpi-label">Target 18 Dic</div><div class="kpi-val purp">${fmt(t18)}</div></div>
+        <div class="t-box"><div class="kpi-label">Target 31 Dic</div><div class="kpi-val pos">${fmt(t31)} (${a.upside_31dic_pct >= 0 ? '+' : ''}${a.upside_31dic_pct}%)</div></div>
+      `;
+
+      const sliceStart = (horizonMode === '3M' && a.ohlc.length > 65) ? (a.ohlc.length - 65) : 0;
+      const hist = a.ohlc.slice(sliceStart);
+      const dec = (mode === 'pct' ? a.dec_forecast_pct : a.dec_forecast_pts) || [];
+      const envMax = (mode === 'pct' ? a.env_max_pct : a.env_max_pts) || [];
+      const envMin = (mode === 'pct' ? a.env_min_pct : a.env_min_pts) || [];
+
+      const labels = [...hist.map(x => x.t.slice(2)), ...dec.map(x => x.t.slice(2))];
+      const padNull = new Array(hist.length).fill(null);
+      const maxLine = [...padNull, ...envMax];
+      const minLine = [...padNull, ...envMin];
+      const scaleH = [...hist.map(x => x.h), ...dec.map((x, i) => Math.max(x.h, envMax[i] || x.h))];
+      const scaleL = [...hist.map(x => x.l), ...dec.map((x, i) => Math.min(x.l, envMin[i] || x.l))];
+
+      if (mainChart) mainChart.destroy();
+      mainChart = new Chart(document.getElementById('mainChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'ScaleH', data: scaleH, borderColor: 'transparent', pointRadius: 0 },
+            { label: 'ScaleL', data: scaleL, borderColor: 'transparent', pointRadius: 0 },
+            { label: 'Inviluppo Max', data: maxLine, borderColor: '#00ff88', borderWidth: 2, pointRadius: 0, tension: 0.2 },
+            { label: 'Inviluppo Min', data: minLine, borderColor: '#ff4b5c', borderWidth: 2, pointRadius: 0, tension: 0.2 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: items => 'Seduta: 20' + items[0].label,
+                label: function(c) {
+                  if (c.datasetIndex !== 0) return null;
+                  const idx = c.dataIndex;
+                  if (idx < hist.length) {
+                    const b = hist[idx];
+                    const rng = b.r !== undefined ? b.r : (b.h - b.l);
+                    return `OHLC | O:${fmt(b.o)} H:${fmt(b.h)} L:${fmt(b.l)} C:${fmt(b.c)} | Range:${fmt(rng)} | Vol:${(b.v||0).toLocaleString('it-IT')}`;
+                  } else {
+                    const j = idx - hist.length;
+                    const b = dec[j];
+                    return `PISTA DIC | C:${fmt(b.c)} | Max:${fmt(envMax[j])} | Min:${fmt(envMin[j])}`;
+                  }
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: '#787b86', maxTicksLimit: 12, font: { size: 10 } }, grid: { color: '#1e222d' } },
+            y: { ticks: { color: '#787b86', font: { size: 10 } }, grid: { color: '#1e222d' } }
+          }
+        },
+        plugins: [fullCyclesBarsPlugin]
+      });
+      mainChart._sliceStart = sliceStart;
+      mainChart.update();
+
+      if (volChart) volChart.destroy();
+      volChart = new Chart(document.getElementById('volChart'), {
+        type: 'bar',
+        data: {
+          labels: hist.map(x => x.t.slice(5)),
+          datasets: [
+            { label: 'Range Max-Min (pt)', data: hist.map(x => Number((x.r !== undefined ? x.r : (x.h - x.l)).toFixed(2))), backgroundColor: 'rgba(255,183,3,0.7)', yAxisID: 'y' },
+            { label: 'Volumi', type: 'line', data: hist.map(x => x.v || 0), borderColor: '#00f5d4', borderWidth: 1.8, pointRadius: 0, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          plugins: { legend: { labels: { color: '#d1d4dc', font: { size: 10 } } } },
+          scales: {
+            x: { ticks: { color: '#787b86', maxTicksLimit: 12, font: { size: 9 } }, grid: { display: false } },
+            y: { position: 'left', ticks: { color: '#ffb703', font: { size: 9 } }, grid: { color: '#1e222d' } },
+            y1: { position: 'right', ticks: { color: '#00f5d4', font: { size: 9 } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function exportChartJPEG() {
+      if (!mainChart || !volChart) return;
+      const c1 = document.getElementById('mainChart'), c2 = document.getElementById('volChart');
+      const out = document.createElement('canvas');
+      out.width = Math.max(c1.width, c2.width);
+      out.height = c1.height + c2.height + 50;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#0b0e14'; ctx.fillRect(0, 0, out.width, out.height);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(`QUANT PULSE AI v4.1 — ${selectedAsset} (${DB.anchor_date || ''})  |  © 2026 Andrea Priolo — MSc Finance (MOSFI), LUISS Guido Carli`, 16, 28);
+      ctx.drawImage(c1, 0, 42); ctx.drawImage(c2, 0, 42 + c1.height);
+      const link = document.createElement('a');
+      link.download = `quant_pulse_${selectedAsset}.jpeg`;
+      link.href = out.toDataURL('image/jpeg', 0.95);
+      link.click();
+    }
+
+    function saveApiKey() {
+      const k = document.getElementById('geminiKeyInput').value.trim();
+      if (k) { localStorage.setItem('quant_gemini_key', k); alert('API Key salvata!'); }
+    }
+    function sendQuick(t) { document.getElementById('chatInput').value = t; handleSend(); }
+
+    let chatHistory = [];
+
+    async function handleSend() {
+      const inp = document.getElementById('chatInput');
+      const userText = inp.value.trim();
+      if (!userText || !DB) return;
+      const apiKey = localStorage.getItem('quant_gemini_key') || document.getElementById('geminiKeyInput').value.trim();
+
+      appendMessage('user', userText); inp.value = '';
+      const totalCount = Object.keys(DB.assets).length;
+      const loadId = appendMessage('ai', `<em>Lettura Knowledge Base + intero JSON (${totalCount} asset: USA, DAX 30, Italia &gt;10B, ETF)...</em>`);
+
+      const allKeys = Object.keys(DB.assets);
+      const ptfSummary = Object.keys(portfolio).filter(k => DB.assets[k]).map(k => ({
+        t: k, c: DB.assets[k].anchor_close, entry: portfolio[k].entry,
+        pnl_pct: Number((((DB.assets[k].anchor_close - portfolio[k].entry) / portfolio[k].entry) * 100).toFixed(2)),
+        t_bars: (DB.assets[k].active_t||{}).bars_elapsed || 0
+      }));
+
+      // Tabella compatta di TUTTI i 570+ asset nel JSON (leggibile integralmente da Gemini!)
+      // Formato: Ticker|Settore|Industria|Close|YTD%|Pista31D%|DD1Y%|ΔPOC1Y%|VolRatio|BarreCicloT|L0
+      const allAssetsCSV = "Ticker|Settore|Industria|Close|YTD%|P31D%|DD1Y%|dPOC1Y%|VolR|T_Bars|T_L0\n" +
+        allKeys.map(k => {
+          const a = DB.assets[k];
+          const tb = (a.active_t||{}).bars_elapsed || 0;
+          const l0 = (a.active_t||{}).l0_val || 0;
+          return `${k}|${a.sector}|${a.industry}|${a.anchor_close}|${a.ytd_pct}|${a.upside_31dic_pct}|${a.drawdown_1y_pct}|${a.dist_poc_1y_pct}|${a.vol_ratio_5d}|${tb}|${l0}`;
+        }).join("\n");
+
+      const activeDetail = {
+        key: selectedAsset, ...DB.assets[selectedAsset],
+        ohlc: (DB.assets[selectedAsset].ohlc || []).slice(-15)
+      };
+
+      const sysPrompt = `Sei l'analista quantitativo e ciclico di QUANT PULSE AI v4.1.
+HAI ACCESSO DIRETTO SIA ALLA KNOWLEDGE BASE SIA ALL'INTERO DATABASE JSON DI ${totalCount} ASSET (USA, DAX 30, Italia >10B, 11 ETF Settore, Indici).
+REGOLE OPERATIVE OBBLIGATORIE:
+1. Quando l'utente chiede uno screening (es. titoli in chiusura ciclo 2 giorni [T_Bars=2], 4 giorni [T_Bars=3..5], settimanale T [T_Bars=6..11], vicino a POC, in Drawdown, per settore/industria, DAX o Italia), DEVI estrarre e listare i TICKER REALI direttamente dalla tabella JSON qui sotto. Non dire MAI all'utente di cercarli a mano.
+2. Cita sempre Settore, Industria, Prezzo, Barre Ciclo T (T_Bars) e livelli chiave.
+3. Mantieni la memoria della conversazione precedente.
+
+=== KNOWLEDGE BASE CICLICA ===
+${KNOWLEDGE_BASE}
+
+=== PORTAFOGLIO UTENTE ===
+${JSON.stringify(ptfSummary)}
+
+=== DETTAGLIO ASSET APERTO (${selectedAsset}) ===
+${JSON.stringify(activeDetail)}
+
+=== LISTINI MEMBERSHIP (DAX_30, ITALIA_10B, SECTOR_ETFS) ===
+DAX_30: ${(DB.membership?.DAX_30 || []).join(',')}
+ITALIA_10B: ${(DB.membership?.ITALIA_10B || []).join(',')}
+SECTOR_ETFS: ${(DB.membership?.SECTOR_ETFS || []).join(',')}
+
+=== INTERO DATABASE JSON (${totalCount} ASSET) ===
+${allAssetsCSV}`;
+
+      chatHistory.push({ role: 'user', parts: [{ text: userText }] });
+      if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
+
+      const modelsToTry = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+      let lastError = '';
+
+      // 1) Se non è inserita una chiave personale, prova il Proxy Serverless Netlify (chiave nascosta lato server)
+      if (!apiKey) {
+        try {
+          const proxyRes = await fetch('/.netlify/functions/gemini-proxy', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sysPrompt, contents: chatHistory })
+          });
+          if (proxyRes.ok) {
+            const data = await proxyRes.json();
+            if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+              const rawReply = data.candidates[0].content.parts[0].text;
+              chatHistory.push({ role: 'model', parts: [{ text: rawReply }] });
+              const txt = rawReply.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+              updateMessage(loadId, txt + `<div style="font-size:0.65rem; color:var(--green); margin-top:6px;">⚡ ${data._model || 'Gemini Proxy'} • Letti: Knowledge Base + JSON completo (${totalCount} asset)</div>`);
+              return;
+            }
+          }
+        } catch (e) { lastError = 'Proxy Netlify non attivo'; }
+        chatHistory.pop();
+        updateMessage(loadId, '⚠️ <strong>Proxy Demo non attivo:</strong> inserisci una API Key gratuita di Google AI Studio qui sopra e clicca <em>Salva</em> per interrogare il chatbot.');
+        return;
+      }
+
+      // 2) Chiamata diretta con API Key personale (fallback automatico su 3 modelli Gemini attivi)
+      for (let i = 0; i < modelsToTry.length; i++) {
+        const mdl = modelsToTry[i];
+        try {
+          if (i > 0) updateMessage(loadId, `<em>Modello occupato, passo automaticamente a <strong>${mdl}</strong>...</em>`);
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent?key=${apiKey}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: sysPrompt }] },
+              contents: chatHistory
+            })
+          });
+          const data = await res.json();
+          if (data.error) { lastError = `${mdl}: ${data.error.message}`; continue; }
+          if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+            const rawReply = data.candidates[0].content.parts[0].text;
+            chatHistory.push({ role: 'model', parts: [{ text: rawReply }] });
+            const txt = rawReply.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+            updateMessage(loadId, txt + `<div style="font-size:0.65rem; color:var(--green); margin-top:6px;">⚡ ${mdl} • Letti: Knowledge Base + JSON completo (${totalCount} asset)</div>`);
+            return;
+          }
+        } catch (e) { lastError = `${mdl}: ${e.message}`; }
+      }
+      chatHistory.pop();
+      updateMessage(loadId, `<span class="neg">Tutti i modelli sono temporaneamente occupati. Riprova tra qualche secondo.<br><small>${lastError}</small></span>`);
+    }
+
+    function appendMessage(role, html) {
+      const box = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      const id = 'm_' + Date.now() + Math.random();
+      div.id = id; div.className = 'msg ' + role; div.innerHTML = html;
+      box.appendChild(div); box.scrollTop = box.scrollHeight;
+      return id;
+    }
+    function updateMessage(id, html) { const el = document.getElementById(id); if (el) el.innerHTML = html; }
+
+    const savedKey = localStorage.getItem('quant_gemini_key');
+    if (savedKey) document.getElementById('geminiKeyInput').value = savedKey;
+  </script>
+
+  <footer style="margin-top:14px; text-align:center; font-size:0.74rem; color:var(--muted); padding:10px; border-top:1px solid var(--border);">
+    © 2026 <strong>Andrea Priolo</strong> — Master of Science in Finance (MOSFI) &amp; Laurea in Economia e Management, LUISS Guido Carli (Roma) • Tutti i diritti riservati.<br><span style="font-size:0.68rem;">Piattaforma didattica e di ricerca quantitativa — Non costituisce consulenza finanziaria.</span>
+  </footer>
+</body>
+</html>
