@@ -278,7 +278,7 @@
     <!-- COLONNA 1: SCREENER AVANZATO (INDICE + SETTORE + INDUSTRIA + RENDIMENTO + ETF SETTORE) -->
     <div class="panel">
       <div class="panel-title">
-        <span>Screener 520+ Asset & ETF</span>
+        <span>Screener 590+ Asset & ETF</span>
         <span style="font-size:0.7rem; color:var(--cyan);" id="filteredCount">--</span>
       </div>
       <input type="text" class="search-box" id="searchInput" placeholder="🔍 Cerca ticker, settore o industria (es. Retail, Semi, XLE)..." oninput="renderList()" />
@@ -288,7 +288,7 @@
         <option value="SECTOR_ETFS">📊 ETF di Settore USA (11 SPDR: XLE, XLF, XLK...)</option>
         <option value="MACRO">🌐 Indici, Futures & Macro</option>
         <option value="PORTFOLIO">⭐ Il Mio Portafoglio (Gestione & P&L)</option>
-        <option value="ALL_STOCKS">🏢 Tutte le Azioni (500+ Titoli)</option>
+        <option value="ALL_STOCKS">🏢 Tutte le Azioni (570 Titoli)</option>
         <option value="DOW_30">🇺🇸 Dow Jones 30</option>
         <option value="NASDAQ_100">🇺🇸 Nasdaq 100</option>
         <option value="SP_500">🇺🇸 S&P 500</option>
@@ -384,7 +384,7 @@
     <!-- COLONNA 3: CHATBOT GEMINI SU TUTTO IL DATABASE + ETF SETTORE + KNOWLEDGE CICLICA -->
     <div class="panel chat-panel">
       <div class="panel-title">
-        <span>🤖 Gemini — 520+ Asset & Settori</span>
+        <span>🤖 Gemini — 590+ Asset & Settori</span>
         <span style="font-size:0.68rem; color:var(--green);">● Full DB + ETF</span>
       </div>
       <div class="api-bar">
@@ -1363,7 +1363,7 @@ Ogni ciclo può sviluppare una struttura a M (minimo P0 → primo massimo P1 →
         t_bars: (DB.assets[k].active_t||{}).bars_elapsed || 0
       }));
 
-      // Tabella compatta di TUTTI i 570+ asset nel JSON (leggibile integralmente da Gemini!)
+      // Tabella compatta di TUTTI i 590+ asset nel JSON (leggibile integralmente da Gemini!)
       // Formato: Ticker|Settore|Industria|Close|YTD%|Pista31D%|DD1Y%|ΔPOC1Y%|VolRatio|BarreCicloT|L0
       const allAssetsCSV = "Ticker|Settore|Industria|Close|YTD%|P31D%|DD1Y%|dPOC1Y%|VolR|T_Bars|T_L0\n" +
         allKeys.map(k => {
